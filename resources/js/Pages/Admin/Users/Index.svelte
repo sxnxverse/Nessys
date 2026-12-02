@@ -209,9 +209,9 @@ function roleLabel(role) {
 <AdminLayout title="จัดการผู้ใช้งานและแผนก">
     <div class="flex flex-col gap-6">
         <!-- Filter Toolbar & Action Buttons -->
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-4">
-            <form onsubmit={applyFilters} class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
-                <div class="relative flex-1 min-w-[180px]">
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-4 shadow-xs flex flex-col lg:flex-row lg:flex-wrap items-stretch lg:items-center justify-between gap-3 sm:gap-4">
+            <form onsubmit={applyFilters} class="flex flex-wrap items-center gap-2 sm:gap-2.5 flex-1 min-w-0">
+                <div class="relative flex-1 min-w-[160px] w-full sm:w-auto">
                     <input
                         type="text"
                         bind:value={search}
@@ -223,7 +223,7 @@ function roleLabel(role) {
                 <select
                     bind:value={roleFilter}
                     onchange={applyFilters}
-                    class="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="flex-1 sm:flex-none px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                     <option value="">ทุกระดับสิทธิ์</option>
                     <option value="admin">ผู้ดูแลระบบ</option>
@@ -234,7 +234,7 @@ function roleLabel(role) {
                 <select
                     bind:value={deptFilter}
                     onchange={applyFilters}
-                    class="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="flex-1 sm:flex-none px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                     <option value="">ทุกแผนก</option>
                     {#each departments as dept (dept.id)}
@@ -244,24 +244,24 @@ function roleLabel(role) {
 
                 <button
                     type="submit"
-                    class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer transition"
+                    class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer transition shrink-0"
                 >
                     ค้นหา
                 </button>
             </form>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <button
                     type="button"
                     onclick={() => (showDeptModal = true)}
-                    class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer shadow-xs"
+                    class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer shadow-xs"
                 >
                     + เพิ่มแผนก
                 </button>
                 <button
                     type="button"
                     onclick={openCreateModal}
-                    class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer shadow-xs"
+                    class="flex-1 sm:flex-none px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer shadow-xs"
                 >
                     + เพิ่มผู้ใช้ใหม่
                 </button>

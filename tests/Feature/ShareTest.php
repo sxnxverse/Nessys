@@ -66,6 +66,43 @@ class ShareTest extends TestCase
         $this->assertNotNull($notification->fresh()->read_at);
     }
 
+    public function test_clicking_notification_marks_read_and_redirects_to_target_page(): void
+    {
+        $user = User::factory()->create();
+
+        $shareNotif = UserNotification::create([
+            'user_id' => $user->id,
+            'type' => 'file_shared',
+            'data' => ['message' => 'แชร์ไฟล์ให้คุณ'],
+        ]);
+
+        $this->actingAs($user)
+            ->patch("/notifications/{$shareNotif->id}/read", ['redirect' => true])
+            ->assertRedirect('/shares?tab=with_me');
+
+        $this->assertNotNull($shareNotif->fresh()->read_at);
+
+        $incomingNotif = UserNotification::create([
+            'user_id' => $user->id,
+            'type' => 'access_requested',
+            'data' => ['message' => 'ขอสิทธิ์เข้าถึงไฟล์'],
+        ]);
+
+        $this->actingAs($user)
+            ->patch("/notifications/{$incomingNotif->id}/read", ['redirect' => true])
+            ->assertRedirect('/access-requests?tab=incoming');
+
+        $approvedNotif = UserNotification::create([
+            'user_id' => $user->id,
+            'type' => 'access_approved',
+            'data' => ['message' => 'อนุมัติคำขอแล้ว'],
+        ]);
+
+        $this->actingAs($user)
+            ->patch("/notifications/{$approvedNotif->id}/read", ['redirect' => true])
+            ->assertRedirect('/access-requests?tab=mine');
+    }
+
     public function test_revoking_share_sets_revoked_at_without_deleting_row_and_removes_access(): void
     {
         $owner = User::factory()->create();

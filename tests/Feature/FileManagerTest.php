@@ -566,4 +566,78 @@ class FileManagerTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['files']);
     }
+
+    public function test_preview_and_download_offload_to_litespeed_location_when_running_on_litespeed(): void
+    {
+        config(['app.url' => 'https://lnwweb.com/nas']);
+
+        $user = User::factory()->create();
+        $filename = 'demo video test.mp4';
+        $relativePath = "files/{$filename}";
+        $fullPath = storage_path("app/private/{$relativePath}");
+
+        if (! is_dir(dirname($fullPath))) {
+            mkdir(dirname($fullPath), 0755, true);
+        }
+
+        file_put_contents($fullPath, 'fake-mp4-binary');
+
+        try {
+            $node = Node::factory()->create([
+                'owner_id' => $user->id,
+                'name' => $filename,
+                'storage_path' => $relativePath,
+                'mime_type' => 'video/mp4',
+                'extension' => 'mp4',
+                'size_bytes' => 15,
+            ]);
+
+            $previewResponse = $this->actingAs($user)
+                ->withServerVariables(['SERVER_SOFTWARE' => 'LiteSpeed'])
+                ->get("/files/{$node->uuid}/preview");
+
+            $previewResponse->assertOk();
+            $previewResponse->assertHeader('X-LiteSpeed-Location', '/nas/storage/app/private/files/demo%20video%20test.mp4');
+            $previewResponse->assertHeader('Accept-Ranges', 'bytes');
+            $this->assertSame('', $previewResponse->getContent());
+
+            $downloadResponse = $this->actingAs($user)
+                ->withServerVariables(['SERVER_SOFTWARE' => 'LiteSpeed'])
+                ->get("/files/{$node->uuid}/download");
+
+            $downloadResponse->assertOk();
+            $downloadResponse->assertHeader('X-LiteSpeed-Location', '/nas/storage/app/private/files/demo%20video%20test.mp4');
+            $this->assertStringStartsWith('attachment;', (string) $downloadResponse->headers->get('Content-Disposition'));
+        } finally {
+            @unlink($fullPath);
+        }
+    }
+
+    public function test_preview_caps_open_ended_range_chunks_for_large_videos_on_non_litespeed(): void
+    {
+        Storage::fake('local');
+
+        $user = User::factory()->create();
+        $largeSize = 5 * 1024 * 1024; // 5 MB
+        $relativePath = 'files/large-video.mp4';
+        Storage::disk('local')->put($relativePath, str_repeat('A', $largeSize));
+
+        $node = Node::factory()->create([
+            'owner_id' => $user->id,
+            'name' => 'large-video.mp4',
+            'storage_path' => $relativePath,
+            'mime_type' => 'video/mp4',
+            'extension' => 'mp4',
+            'size_bytes' => $largeSize,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->withHeaders(['Range' => 'bytes=0-'])
+            ->get("/files/{$node->uuid}/preview");
+
+        $response->assertStatus(206);
+        $response->assertHeader('Accept-Ranges', 'bytes');
+        $response->assertHeader('Content-Range', 'bytes 0-4194303/'.(string) $largeSize);
+        $response->assertHeader('Content-Length', '4194304');
+    }
 }

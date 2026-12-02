@@ -1,18 +1,8 @@
 import { createInertiaApp, router } from '@inertiajs/svelte';
+import { getBasePath, withBasePath } from './utils/url';
 
-const basePath = (
-    document.querySelector('meta[name="app-base-path"]')?.getAttribute('content') || ''
-).replace(/\/+$/, '');
-
-function withBasePath(url) {
-    if (!basePath || typeof url !== 'string') {
-        return url;
-    }
-    if (url.startsWith('/') && !url.startsWith('//') && url !== basePath && !url.startsWith(`${basePath}/`)) {
-        return `${basePath}${url}`;
-    }
-    return url;
-}
+const basePath = getBasePath();
+const mediaSelector = 'img[src^="/"], video[src^="/"], audio[src^="/"], source[src^="/"], iframe[src^="/"], a[href^="/"]';
 
 if (basePath) {
     router.on('before', (event) => {
@@ -46,31 +36,31 @@ if (basePath) {
         return originalXhrOpen.call(this, method, withBasePath(url), ...rest);
     };
 
+    const rewriteElement = (el) => {
+        const attr = el.tagName === 'A' ? 'href' : 'src';
+        const val = el.getAttribute(attr);
+        const next = withBasePath(val);
+        if (next && next !== val) {
+            el.setAttribute(attr, next);
+            if (el.tagName === 'SOURCE' && el.parentElement && typeof el.parentElement.load === 'function') {
+                el.parentElement.load();
+            }
+        }
+    };
+
     const rewriteMediaElements = (root) => {
         if (!root || !root.querySelectorAll) {
             return;
         }
-        root.querySelectorAll('img[src^="/"], video[src^="/"], audio[src^="/"], iframe[src^="/"], a[href^="/"]').forEach((el) => {
-            const attr = el.tagName === 'A' ? 'href' : 'src';
-            const val = el.getAttribute(attr);
-            const next = withBasePath(val);
-            if (next && next !== val) {
-                el.setAttribute(attr, next);
-            }
-        });
+        root.querySelectorAll(mediaSelector).forEach(rewriteElement);
     };
 
     const observer = new MutationObserver((mutations) => {
         for (const m of mutations) {
             for (const node of m.addedNodes) {
                 if (node.nodeType === 1) {
-                    if (node.matches?.('img[src^="/"], video[src^="/"], audio[src^="/"], iframe[src^="/"], a[href^="/"]')) {
-                        const attr = node.tagName === 'A' ? 'href' : 'src';
-                        const val = node.getAttribute(attr);
-                        const next = withBasePath(val);
-                        if (next && next !== val) {
-                            node.setAttribute(attr, next);
-                        }
+                    if (node.matches?.(mediaSelector)) {
+                        rewriteElement(node);
                     }
                     rewriteMediaElements(node);
                 }

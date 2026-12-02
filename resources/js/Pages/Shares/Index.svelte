@@ -1,5 +1,5 @@
 <script>
-import { Link, router, useForm } from '@inertiajs/svelte';
+import { Link, router, useForm, usePage } from '@inertiajs/svelte';
 import AppLayout from '../../Layouts/AppLayout.svelte';
 import FilePreviewModal from '../../Components/FilePreviewModal.svelte';
 
@@ -12,7 +12,20 @@ let {
     departments = [],
 } = $props();
 
+const page = usePage();
 let activeTab = $state('with_me'); // 'with_me' | 'by_me' | 'links'
+
+$effect(() => {
+    const url = page.url ?? '';
+    const queryIndex = url.indexOf('?');
+    if (queryIndex !== -1) {
+        const params = new URLSearchParams(url.slice(queryIndex + 1));
+        const tab = params.get('tab');
+        if (tab === 'with_me' || tab === 'by_me' || tab === 'links') {
+            activeTab = tab;
+        }
+    }
+});
 let showShareModal = $state(false);
 let shareTargetType = $state('user'); // 'user' | 'department' | 'link'
 let previewingFile = $state(null);
@@ -189,26 +202,26 @@ function formatDate(iso) {
 <AppLayout title="การแชร์ไฟล์และโฟลเดอร์">
     <div class="flex flex-col gap-5">
         <!-- Tabs & Action Bar -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-            <div class="inline-flex rounded-xl border border-slate-200/80 p-1 bg-slate-100/80 gap-1">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 shadow-xs">
+            <div class="flex flex-wrap sm:inline-flex rounded-xl border border-slate-200/80 p-1 bg-slate-100/80 gap-1">
                 <button
                     type="button"
                     onclick={() => (activeTab = 'with_me')}
-                    class="px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer {activeTab === 'with_me' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
+                    class="flex-1 sm:flex-none px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap {activeTab === 'with_me' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
                 >
                     แชร์ให้ฉัน ({sharedWithMe.length})
                 </button>
                 <button
                     type="button"
                     onclick={() => (activeTab = 'by_me')}
-                    class="px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer {activeTab === 'by_me' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
+                    class="flex-1 sm:flex-none px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap {activeTab === 'by_me' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
                 >
                     ฉันแชร์ไป ({sharedByMe.length})
                 </button>
                 <button
                     type="button"
                     onclick={() => (activeTab = 'links')}
-                    class="px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer {activeTab === 'links' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
+                    class="flex-1 sm:flex-none px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap {activeTab === 'links' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
                 >
                     ลิงก์แชร์ URL ({shareLinks.length})
                 </button>
@@ -217,7 +230,7 @@ function formatDate(iso) {
             <button
                 type="button"
                 onclick={openShareModal}
-                class="btn-primary"
+                class="btn-primary w-full sm:w-auto justify-center"
             >
                 <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="18" cy="5" r="3" />
@@ -561,8 +574,8 @@ function formatDate(iso) {
 
     <!-- Modal: สร้างการแชร์ใหม่ -->
     {#if showShareModal}
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl animate-fade-up">
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+            <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl animate-fade-up">
                 <h3 class="text-sm font-bold text-[#131921] mb-3">แชร์ไฟล์หรือโฟลเดอร์</h3>
                 <form onsubmit={submitShare} class="flex flex-col gap-3.5">
                     <div>

@@ -375,6 +375,10 @@ class ShareController extends Controller
             $notification->update(['read_at' => now()]);
         }
 
+        if ($request->boolean('redirect')) {
+            return redirect()->to($notification->targetUrl());
+        }
+
         return back();
     }
 

@@ -1,5 +1,6 @@
 <script>
 import { Link, useForm } from '@inertiajs/svelte';
+import { withBasePath } from '../../utils/url';
 
 let {
     status = 'active', // 'active' | 'not_found' | 'revoked' | 'expired' | 'limit_reached'
@@ -74,16 +75,16 @@ const childPreviewKind = $derived(previewingChild ? getPreviewKind(previewingChi
 
 function fileDownloadUrl(fileUuid = null) {
     if (fileUuid) {
-        return `/s/${token}/download?file=${encodeURIComponent(fileUuid)}`;
+        return withBasePath(`/s/${token}/download?file=${encodeURIComponent(fileUuid)}`);
     }
-    return `/s/${token}/download`;
+    return withBasePath(`/s/${token}/download`);
 }
 
 function filePreviewUrl(fileUuid = null) {
     if (fileUuid) {
-        return `/s/${token}/preview?file=${encodeURIComponent(fileUuid)}`;
+        return withBasePath(`/s/${token}/preview?file=${encodeURIComponent(fileUuid)}`);
     }
-    return `/s/${token}/preview`;
+    return withBasePath(`/s/${token}/preview`);
 }
 </script>
 

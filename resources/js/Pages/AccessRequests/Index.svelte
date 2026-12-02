@@ -1,5 +1,5 @@
 <script>
-import { Link, router, useForm } from '@inertiajs/svelte';
+import { Link, router, useForm, usePage } from '@inertiajs/svelte';
 import AppLayout from '../../Layouts/AppLayout.svelte';
 
 let {
@@ -8,7 +8,20 @@ let {
     restrictedNodes = [],
 } = $props();
 
+const page = usePage();
 let activeTab = $state('incoming'); // 'incoming' | 'mine'
+
+$effect(() => {
+    const url = page.url ?? '';
+    const queryIndex = url.indexOf('?');
+    if (queryIndex !== -1) {
+        const params = new URLSearchParams(url.slice(queryIndex + 1));
+        const tab = params.get('tab');
+        if (tab === 'incoming' || tab === 'mine') {
+            activeTab = tab;
+        }
+    }
+});
 let showRequestModal = $state(false);
 let decidingRequest = $state(null);
 
@@ -108,19 +121,19 @@ function formatDate(iso) {
 <AppLayout title="คำขอสิทธิ์เข้าถึงไฟล์">
     <div class="flex flex-col gap-5">
         <!-- Top Bar -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-            <div class="inline-flex rounded-xl border border-slate-200/80 p-1 bg-slate-100/80 gap-1">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 shadow-xs">
+            <div class="flex flex-wrap sm:inline-flex rounded-xl border border-slate-200/80 p-1 bg-slate-100/80 gap-1">
                 <button
                     type="button"
                     onclick={() => (activeTab = 'incoming')}
-                    class="px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer {activeTab === 'incoming' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
+                    class="flex-1 sm:flex-none px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap {activeTab === 'incoming' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
                 >
                     คำขอที่ต้องตัดสิน ({incomingRequests.length})
                 </button>
                 <button
                     type="button"
                     onclick={() => (activeTab = 'mine')}
-                    class="px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer {activeTab === 'mine' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
+                    class="flex-1 sm:flex-none px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap {activeTab === 'mine' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
                 >
                     คำขอของฉัน ({myRequests.length})
                 </button>
@@ -129,7 +142,7 @@ function formatDate(iso) {
             <button
                 type="button"
                 onclick={openNewRequestModal}
-                class="btn-primary"
+                class="btn-primary w-full sm:w-auto justify-center"
             >
                 <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
@@ -328,8 +341,8 @@ function formatDate(iso) {
 
     <!-- Modal: ส่งคำขอสิทธิ์ใหม่ -->
     {#if showRequestModal}
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl animate-fade-up">
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+            <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl animate-fade-up">
                 <h3 class="text-sm font-bold text-[#131921] mb-3">ขอสิทธิ์เข้าถึงไฟล์หรือโฟลเดอร์</h3>
                 <form onsubmit={submitNewRequest} class="flex flex-col gap-3.5">
                     <div>
@@ -382,8 +395,8 @@ function formatDate(iso) {
 
     <!-- Modal: ตัดสินคำขอ (อนุมัติ / ปฏิเสธ) -->
     {#if decidingRequest}
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl animate-fade-up">
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+            <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl animate-fade-up">
                 <h3 class="text-sm font-bold text-[#131921] mb-1">พิจารณาคำขอสิทธิ์เข้าถึง</h3>
                 <p class="text-xs text-[#666666] mb-3 truncate">ไฟล์: {decidingRequest.node_name} · ผู้ขอ: {decidingRequest.requester_name}</p>
                 <form onsubmit={submitDecision} class="flex flex-col gap-3.5">

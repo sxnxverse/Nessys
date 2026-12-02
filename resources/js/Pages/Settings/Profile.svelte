@@ -103,10 +103,10 @@ function submit(e) {
         <!-- Profile Header Card -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
             <div class="h-24 bg-gradient-to-r {isAdmin ? 'from-indigo-600 via-violet-600 to-purple-600' : 'from-slate-800 via-sky-700 to-indigo-700'} relative"></div>
-            <div class="px-6 pb-6">
-                <div class="flex flex-wrap items-end justify-between gap-4 -mt-12 mb-6">
-                    <div class="flex items-end gap-4">
-                        <div class="relative group">
+            <div class="px-4 sm:px-6 pb-6">
+                <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4">
+                        <div class="relative group -mt-12 shrink-0 w-fit">
                             {#if displayAvatar}
                                 <img
                                     src={displayAvatar}
@@ -132,9 +132,9 @@ function submit(e) {
                             </button>
                         </div>
 
-                        <div class="pb-1">
-                            <h2 class="text-lg font-bold text-slate-900">{user?.name}</h2>
-                            <div class="flex items-center flex-wrap gap-2 mt-0.5">
+                        <div class="pt-1 sm:pt-3">
+                            <h2 class="text-lg font-bold text-slate-900 leading-snug">{user?.name}</h2>
+                            <div class="flex items-center flex-wrap gap-2 mt-1">
                                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold {isAdmin ? 'bg-indigo-100 text-indigo-700' : 'bg-sky-100 text-sky-700'}">
                                     {roleLabel(user?.role)}
                                 </span>
@@ -147,7 +147,7 @@ function submit(e) {
 
                     <Link
                         href="/settings/password"
-                        class="btn-secondary text-xs"
+                        class="btn-secondary text-xs sm:mt-3"
                     >
                         <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />

@@ -194,8 +194,8 @@ function formatDateTime(iso) {
         <!-- Page Title & Integrity Card -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Audit Logs & Activity Trail</h1>
-                <p class="text-sm text-slate-500 mt-1">
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Audit Logs & Activity Trail</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
                     บันทึกประวัติการกระทำและความปลอดภัยทั้งหมดในระบบเพื่อการตรวจสอบ (Append-Only Immutable Logs)
                 </p>
             </div>

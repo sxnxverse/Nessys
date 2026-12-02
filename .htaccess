@@ -19,7 +19,13 @@
 
     # Block direct access to sensitive files and directories
     RewriteRule ^(\.env|\.git|artisan|composer\.(json|lock)|package(-lock)?\.json|deploy\.json|phpunit\.xml) - [F,L,NC]
-    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)(/.*)?$ - [F,L,NC]
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|tests|vendor)(/.*)?$ - [F,L,NC]
+
+    # Block direct access to storage/ while allowing LiteSpeed X-LiteSpeed-Location internal redirects to private files
+    RewriteRule ^storage/(?!app/private/files/).*$ - [F,L,NC]
+    RewriteRule ^storage/?$ - [F,L,NC]
+    RewriteCond %{ORG_REQ_URI} !^/nas/(files/[^/]+/(preview|download)|s/[^/]+/(preview|download))(\?|$) [NC]
+    RewriteRule ^storage/app/private/files/ - [F,L,NC]
 
     # Serve static files from public/ directly (Vite build assets, favicon, etc.)
     RewriteCond %{REQUEST_FILENAME} !-f

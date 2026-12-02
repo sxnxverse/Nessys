@@ -9,6 +9,7 @@ use App\Models\AuditLog;
 use App\Models\Node;
 use App\Models\ShareLink;
 use App\Models\User;
+use App\Services\FileStreamService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,11 +22,12 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class ShareLinkController extends Controller
 {
+    public function __construct(protected FileStreamService $fileStreamService) {}
+
     public function store(Request $request): JsonResponse|RedirectResponse
     {
         /** @var User $user */
@@ -265,7 +267,7 @@ class ShareLinkController extends Controller
         return redirect()->route('share-links.show', ['token' => $token]);
     }
 
-    public function download(Request $request, string $token): BinaryFileResponse
+    public function download(Request $request, string $token): SymfonyResponse
     {
         [$shareLink, $targetFile] = $this->resolveAccessibleFile($request, $token);
 
@@ -289,24 +291,15 @@ class ShareLinkController extends Controller
         }
 
         $fullPath = Storage::disk('local')->path((string) $targetFile->storage_path);
-        $response = response()->download(
+
+        return $this->fileStreamService->streamFile(
+            $request,
             $fullPath,
             $targetFile->name,
-            [
-                'Content-Type' => $targetFile->mime_type ?? 'application/octet-stream',
-                'Accept-Ranges' => 'bytes',
-            ]
+            $targetFile->mime_type,
+            'attachment',
+            $targetFile->sha256,
         );
-
-        if ($targetFile->sha256 !== null && $targetFile->sha256 !== '') {
-            $response->setEtag($targetFile->sha256);
-        } else {
-            $response->setAutoEtag();
-        }
-
-        $response->setAutoLastModified();
-
-        return $response;
     }
 
     public function preview(Request $request, string $token): SymfonyResponse
@@ -331,13 +324,15 @@ class ShareLinkController extends Controller
         }
 
         $fullPath = Storage::disk('local')->path((string) $targetFile->storage_path);
-        $safeFilename = str_replace(['"', "\r", "\n"], '', $targetFile->name);
 
-        return response()->file($fullPath, [
-            'Content-Type' => $targetFile->mime_type ?? 'application/octet-stream',
-            'Content-Disposition' => 'inline; filename="'.$safeFilename.'"; filename*=UTF-8\'\''.rawurlencode($targetFile->name),
-            'Accept-Ranges' => 'bytes',
-        ]);
+        return $this->fileStreamService->streamFile(
+            $request,
+            $fullPath,
+            $targetFile->name,
+            $targetFile->mime_type,
+            'inline',
+            $targetFile->sha256,
+        );
     }
 
     /**

@@ -56,14 +56,14 @@ function formatDate(iso) {
 <AppLayout title="ถังขยะ">
     <div class="flex flex-col gap-5">
         <!-- Notice Bar -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-            <div class="flex items-center gap-2.5 text-xs text-[#555555]">
-                <div class="w-2 h-2 rounded-full bg-[#FF9900]"></div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-start sm:items-center gap-2.5 text-xs text-[#555555]">
+                <div class="w-2 h-2 mt-1 sm:mt-0 rounded-full bg-[#FF9900] shrink-0"></div>
                 <span>นโยบายความปลอดภัย: รายการในถังขยะจะถูกลบถาวรโดยอัตโนมัติเมื่อครบกำหนด 30 วันนับจากวันที่ลบ</span>
             </div>
             <Link
                 href="/files"
-                class="btn-secondary text-xs"
+                class="btn-secondary text-xs w-full sm:w-auto justify-center shrink-0"
             >
                 <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="m12 19-7-7 7-7" />

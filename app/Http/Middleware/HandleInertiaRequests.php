@@ -63,6 +63,7 @@ class HandleInertiaRequests extends Middleware
                         'id' => $n->id,
                         'type' => $n->type,
                         'data' => $n->data,
+                        'url' => $n->targetUrl(),
                         'read_at' => $n->read_at?->toIso8601String(),
                         'created_at' => $n->created_at?->toIso8601String(),
                     ]),

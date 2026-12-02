@@ -25,6 +25,7 @@ let {
 } = $props();
 
 let viewMode = $state('list'); // 'list' | 'grid'
+let mobileTreeOpen = $state(false);
 let searchInput = $state('');
 let categoryInput = $state('');
 let previewingFile = $state(null);
@@ -498,11 +499,11 @@ function categoryBadge(cat) {
 <AppLayout title="จัดการไฟล์และโฟลเดอร์">
     <div class="flex flex-col gap-5">
         <!-- Root Scope Switcher Tabs -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-2 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-            <div class="inline-flex rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 gap-1">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-2 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 shadow-xs">
+            <div class="flex flex-wrap sm:inline-flex rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 gap-1">
                 <Link
                     href="/files?root=personal"
-                    class="px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 {currentRoot === 'personal' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
+                    class="flex-1 sm:flex-none justify-center px-3 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 whitespace-nowrap {currentRoot === 'personal' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
                 >
                     <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
@@ -512,7 +513,7 @@ function categoryBadge(cat) {
 
                 <Link
                     href="/files?root=department"
-                    class="px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 {currentRoot === 'department' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
+                    class="flex-1 sm:flex-none justify-center px-3 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 whitespace-nowrap {currentRoot === 'department' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
                 >
                     <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -525,7 +526,7 @@ function categoryBadge(cat) {
 
                 <Link
                     href="/files?root=shared"
-                    class="px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 {currentRoot === 'shared' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
+                    class="flex-1 sm:flex-none justify-center px-3 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 whitespace-nowrap {currentRoot === 'shared' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
                 >
                     <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10" />
@@ -550,7 +551,7 @@ function categoryBadge(cat) {
                         type="button"
                         disabled={isUploading}
                         onclick={triggerDropzoneUpload}
-                        class="btn-success"
+                        class="btn-success w-full sm:w-auto justify-center"
                         title="อัปโหลดไฟล์ส่งงานเข้าที่ส่งงานส่วนกลางทันที"
                     >
                         <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -564,9 +565,27 @@ function categoryBadge(cat) {
             {/if}
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Left Tree Navigation -->
-            <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/80 p-4 flex flex-col gap-5 h-fit shadow-xs">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
+            <!-- Left Tree Navigation (Collapsible on Mobile & Tablet, Always Visible on Desktop lg+) -->
+            <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/80 p-3.5 lg:p-4 flex flex-col gap-3 lg:gap-5 h-fit shadow-xs">
+                <button
+                    type="button"
+                    onclick={() => (mobileTreeOpen = !mobileTreeOpen)}
+                    class="lg:hidden w-full flex items-center justify-between gap-2 text-xs font-bold text-slate-800 cursor-pointer py-0.5"
+                    aria-expanded={mobileTreeOpen}
+                >
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-sky-600 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+                        </svg>
+                        <span>โครงสร้างโฟลเดอร์</span>
+                    </span>
+                    <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 {mobileTreeOpen ? 'rotate-180' : ''}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+
+                <div class="{mobileTreeOpen ? 'flex' : 'hidden'} lg:flex flex-col gap-5 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
                 <!-- Personal Tree -->
                 <div>
                     <Link
@@ -684,6 +703,7 @@ function categoryBadge(cat) {
                         </svg>
                         <span>ถังขยะ</span>
                     </Link>
+                </div>
                 </div>
             </div>
 
@@ -812,19 +832,19 @@ function categoryBadge(cat) {
                 {/if}
 
                 <!-- Search, Filter & View Mode Switcher -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-                    <form onsubmit={applySearch} class="flex flex-wrap items-center gap-2">
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 shadow-xs">
+                    <form onsubmit={applySearch} class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
                         <input
                             type="text"
                             bind:value={searchInput}
                             placeholder="ค้นหาชื่อไฟล์หรือโฟลเดอร์..."
-                            class="input-trust w-60 py-1.5 text-xs"
+                            class="input-trust flex-1 min-w-[160px] sm:flex-none sm:w-56 md:w-64 py-1.5 text-xs"
                         />
                         <!-- ตัวกรองหมวดหมู่ไฟล์: เกณฑ์การแยกหมวดหมู่อยู่ที่ app/Http/Controllers/FileManagerController.php (resolveFileCategory) และ app/Enums/FileCategory.php -->
                         <select
                             bind:value={categoryInput}
                             onchange={applySearch}
-                            class="input-trust w-40 py-1.5 text-xs"
+                            class="input-trust flex-1 min-w-[120px] sm:flex-none sm:w-40 py-1.5 text-xs"
                         >
                             <option value="">ทุกหมวดหมู่</option>
                             <option value="document">เอกสาร</option>
@@ -834,14 +854,14 @@ function categoryBadge(cat) {
                         </select>
                         <button
                             type="submit"
-                            class="px-4 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold cursor-pointer transition shadow-2xs"
+                            class="px-4 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold cursor-pointer transition shadow-2xs shrink-0"
                         >
                             ค้นหา
                         </button>
                     </form>
 
                     <!-- View Switcher -->
-                    <div class="inline-flex rounded-xl border border-slate-200 p-1 bg-slate-100/80 gap-0.5">
+                    <div class="inline-flex self-end sm:self-auto rounded-xl border border-slate-200 p-1 bg-slate-100/80 gap-0.5 shrink-0">
                         <button
                             type="button"
                             onclick={() => (viewMode = 'list')}
@@ -872,24 +892,24 @@ function categoryBadge(cat) {
                     <!-- List Table View -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs">
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-xs min-w-[640px]">
+                            <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="bg-[#F7F9FA] border-b border-[#DDDDDD] text-[#232F3E] text-[11px] font-bold uppercase tracking-wider">
-                                    <th class="py-2.5 px-4">ชื่อ</th>
-                                    <th class="py-2.5 px-4">หมวดหมู่</th>
-                                    <th class="py-2.5 px-4">ขนาด</th>
-                                    <th class="py-2.5 px-4">เจ้าของ</th>
-                                    <th class="py-2.5 px-4 text-right">การจัดการ</th>
+                                    <th class="py-2.5 px-3 sm:px-4">ชื่อ</th>
+                                    <th class="hidden sm:table-cell py-2.5 px-3 md:px-4">หมวดหมู่</th>
+                                    <th class="hidden md:table-cell py-2.5 px-4">ขนาด</th>
+                                    <th class="hidden xl:table-cell py-2.5 px-4">เจ้าของ</th>
+                                    <th class="py-2.5 px-3 sm:px-4 text-right">การจัดการ</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-[#EEEEEE]">
                                 {#each nodes as node (node.id)}
                                     <tr class="hover:bg-[#FBFBFC] transition-colors">
-                                        <td class="py-2.5 px-4">
+                                        <td class="py-2.5 px-3 sm:px-4 max-w-[200px] sm:max-w-none">
                                             {#if node.type === 'folder'}
                                                 <Link
                                                     href={`/files?root=${currentRoot}&folder=${node.uuid}`}
-                                                    class="font-bold {node.is_dropzone ? 'text-[#008000]' : 'text-[#131921]'} hover:text-[#00A8E1] hover:underline flex items-center gap-2"
+                                                    class="font-bold {node.is_dropzone ? 'text-[#008000]' : 'text-[#131921]'} hover:text-[#00A8E1] hover:underline flex items-center gap-2 min-w-0"
                                                 >
                                                     {#if node.is_dropzone}
                                                         <svg class="w-4 h-4 text-[#008000] shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -902,13 +922,16 @@ function categoryBadge(cat) {
                                                             <path d="M19.5 21a3 3 0 0 0 3-3v-4.5a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3V18a3 3 0 0 0 3 3h15ZM1.5 10.146V6a3 3 0 0 1 3-3h5.379a2.25 2.25 0 0 1 1.59.659l2.122 2.121c.14.141.331.22.53.22H19.5a3 3 0 0 1 3 3v1.146A4.483 4.483 0 0 0 19.5 9h-15a4.483 4.483 0 0 0-3 1.146Z" />
                                                         </svg>
                                                     {/if}
-                                                    <span>{node.name}</span>
+                                                    <span class="truncate">{node.name}</span>
                                                 </Link>
+                                                <div class="sm:hidden text-[10px] text-slate-400 mt-0.5 pl-6">
+                                                    {node.is_dropzone ? 'กล่องส่งงานส่วนกลาง' : 'โฟลเดอร์'}
+                                                </div>
                                             {:else}
                                                 <button
                                                     type="button"
                                                     onclick={() => openPreview(node)}
-                                                    class="font-medium text-[#131921] hover:text-[#00A8E1] hover:underline flex items-center gap-2 text-left cursor-pointer transition group"
+                                                    class="font-medium text-[#131921] hover:text-[#00A8E1] hover:underline flex items-center gap-2 text-left cursor-pointer transition group min-w-0 max-w-full"
                                                     title="คลิกเพื่อเปิดดูไฟล์"
                                                 >
                                                     <svg class="w-4 h-4 text-[#00A8E1] shrink-0 group-hover:scale-110 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -918,18 +941,21 @@ function categoryBadge(cat) {
                                                         <line x1="16" y1="17" x2="8" y2="17" />
                                                         <line x1="10" y1="9" x2="8" y2="9" />
                                                     </svg>
-                                                    <span class="font-bold">{node.name}</span>
+                                                    <span class="font-bold truncate">{node.name}</span>
                                                 </button>
+                                                <div class="md:hidden text-[10px] text-slate-400 font-mono mt-0.5 pl-6">
+                                                    {formatBytes(node.size_bytes)}
+                                                </div>
                                             {/if}
                                         </td>
-                                        <td class="py-2.5 px-4">
+                                        <td class="hidden sm:table-cell py-2.5 px-3 md:px-4">
                                             {#if node.type === 'folder'}
                                                 {#if node.is_dropzone}
-                                                    <span class="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-[#EBF7EE] text-[#008000] border border-[#008000]/30">
+                                                    <span class="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-[#EBF7EE] text-[#008000] border border-[#008000]/30 whitespace-nowrap">
                                                         กล่องส่งงานส่วนกลาง
                                                     </span>
                                                 {:else if node.root_type === 'shared'}
-                                                    <span class="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-[#F3F4F6] text-[#232F3E] border border-[#DDDDDD]">
+                                                    <span class="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-[#F3F4F6] text-[#232F3E] border border-[#DDDDDD] whitespace-nowrap">
                                                         โฟลเดอร์ทางการ
                                                     </span>
                                                 {:else}
@@ -937,44 +963,50 @@ function categoryBadge(cat) {
                                                 {/if}
                                             {:else}
                                                 {@const badge = categoryBadge(node.category)}
-                                                <span class="px-2 py-0.5 rounded-[2px] text-[10px] font-bold {badge.cls}">
+                                                <span class="px-2 py-0.5 rounded-[2px] text-[10px] font-bold whitespace-nowrap {badge.cls}">
                                                     {badge.label}
                                                 </span>
                                             {/if}
                                         </td>
-                                        <td class="py-2.5 px-4 text-[#555555] font-mono text-[11px]">
+                                        <td class="hidden md:table-cell py-2.5 px-4 text-[#555555] font-mono text-[11px] whitespace-nowrap">
                                             {node.type === 'folder' ? '—' : formatBytes(node.size_bytes)}
                                         </td>
-                                        <td class="py-2.5 px-4 text-[#555555] text-[11px]">
+                                        <td class="hidden xl:table-cell py-2.5 px-4 text-[#555555] text-[11px]">
                                             {node.owner_name ?? '—'}
                                         </td>
-                                        <td class="py-2.5 px-4 text-right">
-                                            <div class="inline-flex items-center gap-1.5">
+                                        <td class="py-2.5 px-3 sm:px-4 text-right whitespace-nowrap">
+                                            <div class="inline-flex items-center gap-1 sm:gap-1.5">
                                                 {#if node.type === 'file'}
                                                     <button
                                                         type="button"
                                                         onclick={() => openPreview(node)}
-                                                        class="px-2.5 py-1 rounded-[3px] text-[11px] font-bold bg-[#FF9900]/10 hover:bg-[#FF9900]/20 text-[#A86400] border border-[#FF9900]/30 transition inline-flex items-center gap-1 cursor-pointer"
+                                                        class="p-1.5 sm:px-2.5 sm:py-1 rounded-[3px] text-[11px] font-bold bg-[#FF9900]/10 hover:bg-[#FF9900]/20 text-[#A86400] border border-[#FF9900]/30 transition inline-flex items-center gap-1 cursor-pointer"
                                                         title="เปิดดูไฟล์ในเบราว์เซอร์"
                                                     >
                                                         <svg class="w-3.5 h-3.5 text-[#FF9900]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                             <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                                                             <circle cx="12" cy="12" r="3" />
                                                         </svg>
-                                                        <span>เปิดดู</span>
+                                                        <span class="hidden sm:inline">เปิดดู</span>
                                                     </button>
                                                     <a
                                                         href={`/files/${node.uuid}/download`}
-                                                        class="px-2.5 py-1 rounded-[3px] text-[11px] font-bold bg-[#EBF8FC] hover:bg-[#D6F1FA] text-[#007099] border border-[#00A8E1]/30 transition inline-flex items-center gap-1"
+                                                        class="p-1.5 sm:px-2.5 sm:py-1 rounded-[3px] text-[11px] font-bold bg-[#EBF8FC] hover:bg-[#D6F1FA] text-[#007099] border border-[#00A8E1]/30 transition inline-flex items-center gap-1"
+                                                        title="ดาวน์โหลด"
                                                     >
-                                                        ดาวน์โหลด
+                                                        <svg class="w-3.5 h-3.5 sm:hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                                            <polyline points="7 10 12 15 17 10" />
+                                                            <line x1="12" y1="15" x2="12" y2="3" />
+                                                        </svg>
+                                                        <span class="hidden sm:inline">ดาวน์โหลด</span>
                                                     </a>
                                                 {/if}
                                                 {#if node.can_share}
                                                     <button
                                                         type="button"
                                                         onclick={() => openShareModal(node)}
-                                                        class="px-2.5 py-1 rounded-[3px] text-[11px] font-bold bg-[#FFF9F0] hover:bg-[#FFEECB] text-[#A86400] border border-[#FF9900]/30 transition cursor-pointer"
+                                                        class="px-2 sm:px-2.5 py-1 rounded-[3px] text-[11px] font-bold bg-[#FFF9F0] hover:bg-[#FFEECB] text-[#A86400] border border-[#FF9900]/30 transition cursor-pointer"
                                                     >
                                                         แชร์
                                                     </button>
@@ -1301,8 +1333,8 @@ function categoryBadge(cat) {
 
     <!-- Modal: แชร์ไฟล์หรือโฟลเดอร์ -->
     {#if sharingNode}
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl animate-fade-up">
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+            <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl animate-fade-up">
                 <h3 class="text-sm font-bold text-[#131921] mb-1">แชร์ไฟล์ / โฟลเดอร์</h3>
                 <p class="text-xs text-[#666666] mb-3 truncate">{sharingNode.name}</p>
                 <form onsubmit={submitShareNode} class="flex flex-col gap-3.5">

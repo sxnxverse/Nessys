@@ -1,4 +1,6 @@
 <script>
+import { withBasePath } from '../utils/url';
+
 let {
     file = null,
     onclose = () => {},
@@ -27,7 +29,7 @@ const isPdf = $derived(
 
 const isVideo = $derived(
     mime.startsWith('video/') ||
-    ['mp4', 'webm', 'ogg', 'mov'].includes(ext)
+    ['mp4', 'webm', 'ogg', 'mov', 'm4v'].includes(ext)
 );
 
 const isAudio = $derived(
@@ -41,6 +43,8 @@ const isText = $derived(
 );
 
 const isPreviewable = $derived(isImage || isPdf || isVideo || isAudio || isText);
+const previewUrl = $derived(file ? withBasePath(`/files/${file.uuid}/preview`) : '');
+const downloadUrl = $derived(file ? withBasePath(`/files/${file.uuid}/download`) : '');
 
 function handleKeydown(e) {
     if (e.key === 'Escape') {
@@ -106,7 +110,7 @@ function handleKeydown(e) {
                 <div class="flex items-center gap-2 shrink-0">
                     {#if isPreviewable}
                         <a
-                            href={`/files/${file.uuid}/preview`}
+                            href={previewUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition"
@@ -122,8 +126,8 @@ function handleKeydown(e) {
                     {/if}
 
                     <a
-                        href={`/files/${file.uuid}/download`}
-                        class="btn-primary inline-flex items-center gap-1.5 text-xs py-1.5 px-3 font-semibold"
+                        href={downloadUrl}
+                        class="btn-primary inline-flex items-center gap-1.5 text-xs py-1.5 px-2.5 sm:px-3 font-semibold"
                         title="ดาวน์โหลดไฟล์ลงเครื่อง"
                     >
                         <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -131,7 +135,7 @@ function handleKeydown(e) {
                             <polyline points="7 10 12 15 17 10" />
                             <line x1="12" y1="15" x2="12" y2="3" />
                         </svg>
-                        <span>ดาวน์โหลด</span>
+                        <span class="hidden sm:inline">ดาวน์โหลด</span>
                     </a>
 
                     <button
@@ -153,7 +157,7 @@ function handleKeydown(e) {
                 {#if isImage}
                     <div class="flex items-center justify-center w-full">
                         <img
-                            src={`/files/${file.uuid}/preview`}
+                            src={previewUrl}
                             alt={file.name}
                             class="max-h-[70vh] max-w-full object-contain rounded-[3px] shadow-md border border-[#DDDDDD] bg-white"
                         />
@@ -161,23 +165,26 @@ function handleKeydown(e) {
                 {:else if isPdf}
                     <div class="w-full h-[72vh] rounded-[3px] overflow-hidden border border-[#DDDDDD] bg-white shadow-xs">
                         <iframe
-                            src={`/files/${file.uuid}/preview`}
+                            src={previewUrl}
                             title={file.name}
                             class="w-full h-full border-0"
                         ></iframe>
                     </div>
                 {:else if isVideo}
                     <div class="w-full max-w-3xl flex items-center justify-center">
-                        <!-- svelte-ignore a11y_media_has_caption -->
-                        <video
-                            controls
-                            autoplay
-                            preload="metadata"
-                            class="max-h-[70vh] w-full rounded-[3px] shadow-md bg-black"
-                        >
-                            <source src={`/files/${file.uuid}/preview`} type={file.mime_type || 'video/mp4'} />
-                            เบราว์เซอร์ไม่รองรับการเล่นวิดีโอนี้
-                        </video>
+                        {#key file.uuid}
+                            <!-- svelte-ignore a11y_media_has_caption -->
+                            <video
+                                src={previewUrl}
+                                controls
+                                autoplay
+                                playsinline
+                                preload="metadata"
+                                class="max-h-[70vh] w-full rounded-[3px] shadow-md bg-black"
+                            >
+                                เบราว์เซอร์ไม่รองรับการเล่นวิดีโอนี้
+                            </video>
+                        {/key}
                     </div>
                 {:else if isAudio}
                     <div class="w-full max-w-md bg-white p-6 rounded-[3px] border border-[#DDDDDD] shadow-sm text-center">
@@ -190,16 +197,17 @@ function handleKeydown(e) {
                         </div>
                         <div class="font-bold text-sm text-[#131921] mb-1">{file.name}</div>
                         <div class="text-xs text-[#777777] mb-4">{formatBytes(file.size_bytes)}</div>
-                        <!-- svelte-ignore a11y_media_has_caption -->
-                        <audio controls autoplay class="w-full">
-                            <source src={`/files/${file.uuid}/preview`} type={file.mime_type || 'audio/mpeg'} />
-                            เบราว์เซอร์ไม่รองรับการเล่นเสียงนี้
-                        </audio>
+                        {#key file.uuid}
+                            <!-- svelte-ignore a11y_media_has_caption -->
+                            <audio src={previewUrl} controls autoplay class="w-full">
+                                เบราว์เซอร์ไม่รองรับการเล่นเสียงนี้
+                            </audio>
+                        {/key}
                     </div>
                 {:else if isText}
                     <div class="w-full h-[70vh] rounded-[3px] overflow-hidden border border-[#DDDDDD] bg-white shadow-xs">
                         <iframe
-                            src={`/files/${file.uuid}/preview`}
+                            src={previewUrl}
                             title={file.name}
                             class="w-full h-full border-0 font-mono text-xs p-2"
                         ></iframe>
@@ -222,7 +230,7 @@ function handleKeydown(e) {
                             ไฟล์ประเภทนี้ ({ext ? ext.toUpperCase() : 'Document'}) ไม่รองรับการแสดงผลบนเบราว์เซอร์โดยตรง กรุณาดาวน์โหลดไปเปิดด้วยโปรแกรมในเครื่องของคุณ
                         </p>
                         <a
-                            href={`/files/${file.uuid}/download`}
+                            href={downloadUrl}
                             class="btn-primary inline-flex items-center gap-2 py-2 px-5 font-semibold text-xs shadow-xs"
                         >
                             <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

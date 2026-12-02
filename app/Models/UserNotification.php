@@ -56,4 +56,20 @@ class UserNotification extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function targetUrl(): string
+    {
+        $customUrl = $this->data['url'] ?? null;
+
+        if (is_string($customUrl) && str_starts_with($customUrl, '/')) {
+            return $customUrl;
+        }
+
+        return match ($this->type) {
+            'file_shared' => route('shares.index', ['tab' => 'with_me'], false),
+            'access_requested', 'access_request_reminder', 'access_request_escalated' => route('access-requests.index', ['tab' => 'incoming'], false),
+            'access_approved', 'access_denied' => route('access-requests.index', ['tab' => 'mine'], false),
+            default => route('files.index', [], false),
+        };
+    }
 }

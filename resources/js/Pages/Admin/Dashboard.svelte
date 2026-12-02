@@ -184,7 +184,7 @@ function smartBadge(smart) {
         </div>
 
         <!-- Hardware & RAID Monitoring Section -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 shadow-xs flex flex-col gap-5 sm:gap-6">
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
                 <div class="flex items-center gap-3.5">
                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 text-white flex items-center justify-center shadow-md shadow-slate-900/15">
@@ -257,7 +257,7 @@ function smartBadge(smart) {
                         <div class="text-xs font-bold text-slate-700 mb-3 uppercase tracking-wider">
                             ฮาร์ดดิสก์ในพูล ({pool.disks?.length ?? 0} ลูก)
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
                             {#each pool.disks as disk (disk.id)}
                                 {@const sBadge = smartBadge(disk.smart)}
                                 <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-2xs hover:shadow-md hover:border-indigo-200 transition-all duration-200 flex flex-col justify-between gap-2.5">
@@ -349,7 +349,7 @@ function smartBadge(smart) {
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
+                    <table class="w-full text-left text-xs min-w-[520px]">
                         <thead>
                             <tr class="text-slate-400 border-b border-slate-100 pb-2">
                                 <th class="pb-2.5 font-medium">ผู้ใช้งาน</th>

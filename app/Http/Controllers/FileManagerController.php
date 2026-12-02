@@ -12,6 +12,7 @@ use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Node;
 use App\Models\User;
+use App\Services\FileStreamService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,11 +26,12 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class FileManagerController extends Controller
 {
+    public function __construct(protected FileStreamService $fileStreamService) {}
+
     public function index(Request $request): InertiaResponse
     {
         /** @var User $user */
@@ -866,7 +868,7 @@ class FileManagerController extends Controller
         return back()->with('success', "ย้าย {$node->name} เรียบร้อยแล้ว");
     }
 
-    public function download(Request $request, Node $node): BinaryFileResponse
+    public function download(Request $request, Node $node): SymfonyResponse
     {
         Gate::authorize('download', $node);
 
@@ -892,24 +894,15 @@ class FileManagerController extends Controller
         }
 
         $fullPath = Storage::disk('local')->path($node->storage_path);
-        $response = response()->download(
+
+        return $this->fileStreamService->streamFile(
+            $request,
             $fullPath,
             $node->name,
-            [
-                'Content-Type' => $node->mime_type ?? 'application/octet-stream',
-                'Accept-Ranges' => 'bytes',
-            ]
+            $node->mime_type,
+            'attachment',
+            $node->sha256,
         );
-
-        if ($node->sha256 !== null && $node->sha256 !== '') {
-            $response->setEtag($node->sha256);
-        } else {
-            $response->setAutoEtag();
-        }
-
-        $response->setAutoLastModified();
-
-        return $response;
     }
 
     public function preview(Request $request, Node $node): SymfonyResponse
@@ -938,13 +931,15 @@ class FileManagerController extends Controller
         }
 
         $fullPath = Storage::disk('local')->path($node->storage_path);
-        $safeFilename = str_replace(['"', "\r", "\n"], '', $node->name);
 
-        return response()->file($fullPath, [
-            'Content-Type' => $node->mime_type ?? 'application/octet-stream',
-            'Content-Disposition' => 'inline; filename="'.$safeFilename.'"; filename*=UTF-8\'\''.rawurlencode($node->name),
-            'Accept-Ranges' => 'bytes',
-        ]);
+        return $this->fileStreamService->streamFile(
+            $request,
+            $fullPath,
+            $node->name,
+            $node->mime_type,
+            'inline',
+            $node->sha256,
+        );
     }
 
     /**
